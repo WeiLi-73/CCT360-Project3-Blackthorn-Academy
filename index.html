@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Blackthorn Academy | The Night of Return</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Campus entrance -->
+  <main id="gate-screen" class="gate-screen">
+
+    <!-- Background and props share one scene container -->
+    <div id="gate-scene" class="gate-scene">
+
+      <img
+        class="scene-background"
+        src="images/academy-gate.png"
+        alt="A moonlit gothic academy beyond a stone entrance."
+      >
+
+      <!-- Separate gate leaves for the opening animation -->
+      <div id="gate-doors" class="gate-doors">
+        <img
+          id="gate-left"
+          class="gate-leaf gate-left"
+          src="images/gate-left.png"
+          alt=""
+        >
+
+        <img
+          id="gate-right"
+          class="gate-leaf gate-right"
+          src="images/gate-right.png"
+          alt=""
+        >
+      </div>
+
+      <!-- Interactive raven -->
+      <button
+        id="raven-button"
+        class="raven-button"
+        type="button"
+        aria-label="Examine the raven"
+      >
+        <img src="images/raven.png" alt="">
+
+        <span class="prop-label">Raven</span>
+      </button>
+
+    </div>
+
+    <!-- Reading contrast, styled in CSS -->
+    <div class="gate-shade" aria-hidden="true"></div>
+
+    <!-- Opening text -->
+    <section class="gate-intro" aria-labelledby="game-title">
+
+      <p class="eyebrow">THE NIGHT OF RETURN</p>
+
+      <h1 id="game-title">
+        Blackthorn<br>
+        Academy
+      </h1>
+
+      <p class="school-motto">
+        Every creature has a place.
+      </p>
+
+      <p class="intro-description">
+        Your first night at the academy begins
+        with a borrowed hand.
+      </p>
+
+      <button
+        id="open-register-button"
+        class="primary-button"
+        type="button"
+      >
+        Sign In
+      </button>
+      <button
+  id="continue-game-button"
+  class="primary-button"
+  type="button"
+  hidden
+>
+  Continue Game
+</button>
+
+     <p class="intro-note">
+  Some things respond when you get closer.
+</p>
+
+    </section>
+
+    <!-- Sound begins only after user interaction -->
+    <button
+      id="sound-button"
+      class="sound-button"
+      type="button"
+      aria-pressed="false"
+    >
+      Sound: Off
+    </button>
+
+    <!-- Short interaction feedback -->
+    <p
+      id="gate-message"
+      class="gate-message"
+      role="status"
+    ></p>
+
+    <!-- Appears after the gate opens -->
+    <section
+  id="arrival-panel"
+  class="arrival-panel"
+  aria-labelledby="arrival-title"
+  hidden
+>
+  <h2 id="arrival-title" tabindex="-1"></h2>
+
+  <p>
+    Your room is ready.
+    Your guide is waiting inside.
+  </p>
+
+  <button
+    id="enter-dormitory-button"
+    class="primary-button"
+    type="button"
+  >
+    Enter Your Room
+  </button>
+</section>
+
+  </main>
+
+  <!-- Registration book -->
+  <dialog
+    id="register-dialog"
+    class="register-dialog"
+    aria-labelledby="register-title"
+  >
+
+    <div class="register-layout">
+
+      <img
+        class="register-book"
+        src="images/register-book.png"
+        alt=""
+      >
+
+      <button
+        id="close-register-button"
+        class="close-button"
+        type="button"
+        aria-label="Close the register"
+      >
+        ×
+      </button>
+
+      <!-- Left page -->
+      <section class="register-left-page">
+
+        <p class="book-eyebrow">BLACKTHORN ACADEMY</p>
+
+        <h2 id="register-title">New Arrivals</h2>
+
+        <p>
+          Every creature has a place.
+        </p>
+
+        <p>
+          Please enter your name before crossing the gate.
+        </p>
+
+        <p class="register-rule">
+          Please keep all limbs with you.
+        </p>
+
+      </section>
+
+      <!-- Right page -->
+      <form id="register-form" class="register-right-page">
+
+        <label for="player-name">Student Name</label>
+
+        <input
+          id="player-name"
+          name="playerName"
+          type="text"
+          maxlength="20"
+          placeholder="Your name"
+          autocomplete="off"
+          aria-describedby="name-error"
+          required
+        >
+
+        <p
+          id="name-error"
+          class="name-error"
+          aria-live="polite"
+        ></p>
+
+        <button
+          id="submit-register-button"
+          class="register-submit"
+          type="submit"
+        >
+          Sign the Register
+        </button>
+
+        <!-- Revealed after successful registration -->
+        <div
+          id="registration-result"
+          class="registration-result"
+          role="status"
+          hidden
+        >
+          <p id="registered-name"></p>
+
+          <p id="register-stamp" class="register-stamp">
+            ADMITTED
+          </p>
+        </div>
+
+      </form>
+
+    </div>
+
+  </dialog>
+
+  <!-- Audio assets -->
+  <audio id="gate-ambience" loop preload="none">
+    <source src="audio/gate-ambience.wav" type="audio/wav">
+  </audio>
+
+  <audio id="gate-open-audio" preload="none">
+    <source src="audio/gate-open.m4a" type="audio/mp4">
+  </audio>
+
+  <audio id="raven-audio" preload="none">
+    <source src="audio/raven-call.wav" type="audio/wav">
+  </audio>
+
+  <audio id="stamp-audio" preload="none">
+    <source src="audio/register-stamp.wav" type="audio/wav">
+  </audio>
+<!-- Dormitory scene -->
+<section
+  id="dormitory-screen"
+  class="dormitory-screen"
+  aria-labelledby="dormitory-title"
+  hidden
+>
+
+  <!-- Background and props scale together -->
+  <div class="dormitory-scene">
+
+    <img
+      class="dormitory-background"
+      src="images/dormitory-bg.png"
+      alt="A gothic dormitory with a desk, an arched window and a closed wooden door."
+    >
+
+    <!-- Box: image changes after opening -->
+    <button
+      id="hand-box-button"
+      class="room-prop hand-box-button"
+      type="button"
+      aria-label="Inspect the black box"
+    >
+      <img
+        id="hand-box-image"
+        src="images/hand-box-closed.png"
+        alt=""
+      >
+
+      <span class="prop-label">Black Box</span>
+    </button>
+
+    <!-- Hand appears after the box opens -->
+    <button
+      id="hand-button"
+      class="room-prop hand-button"
+      type="button"
+      aria-label="Inspect your guide"
+      hidden
+    >
+      <img
+        id="hand-image"
+        src="images/hand-idle.png"
+        alt=""
+      >
+
+      <span class="prop-label">Your Guide</span>
+    </button>
+
+    <!-- Clickable area over the background drawer -->
+    <button
+      id="drawer-button"
+      class="room-hotspot drawer-button"
+      type="button"
+      aria-label="Open the desk drawer"
+    >
+      <span class="prop-label">Desk Drawer</span>
+    </button>
+
+    <!-- Removable cover over the existing opening -->
+    <button
+      id="hatch-button"
+      class="room-prop hatch-button"
+      type="button"
+      aria-label="Inspect the maintenance cover"
+    >
+      <img src="images/hatch-cover.png" alt="">
+
+      <span class="prop-label">Maintenance Cover</span>
+    </button>
+
+    <!-- Door hotspot -->
+    <button
+      id="dormitory-door-button"
+      class="room-hotspot dormitory-door-button"
+      type="button"
+      aria-label="Inspect the dormitory door"
+    >
+      <span class="prop-label">Door</span>
+    </button>
+
+  </div>
+
+  <!-- Scene interface -->
+  <header class="room-header">
+    <div>
+      <p class="eyebrow">BLACKTHORN ACADEMY</p>
+
+      <h2 id="dormitory-title" tabindex="-1">
+        New Student Dormitory
+      </h2>
+
+      <p id="room-task">
+        Investigate the black box on your desk.
+      </p>
+    </div>
+    <button
+  id="open-menu-button"
+  class="room-control"
+  type="button"
+>
+  Menu
+</button>
+
+    <button
+      id="room-sound-button"
+      class="room-control"
+      type="button"
+      aria-pressed="false"
+    >
+      Sound: Off
+    </button>
+  </header>
+
+  <!-- Short narration and interaction feedback -->
+  <div class="room-dialogue">
+    <p id="room-message" role="status">
+      A black box rests on your desk.
+      Something inside taps once.
+    </p>
+    <button
+  id="room-story-next-button"
+  class="room-story-next"
+  type="button"
+  hidden
+>
+  Continue
+</button>
+  </div>
+
+  <!-- Inventory -->
+  <section class="room-inventory" aria-label="Inventory">
+
+  <button
+    id="inventory-toggle-button"
+    class="inventory-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="inventory-content"
+  >
+    Inventory · 0
+  </button>
+
+  <div
+    id="inventory-content"
+    class="inventory-content"
+    hidden
+  >
+    <p id="inventory-empty">No items collected.</p>
+
+    <button
+      id="opener-inventory-button"
+      class="inventory-item"
+      type="button"
+      aria-pressed="false"
+      hidden
+    >
+      <img src="images/letter-opener.png" alt="">
+      <span>Letter Opener</span>
+    </button>
+  </div>
+
+</section>
+
+</section>
+
+<!-- Drawer close-up -->
+<dialog
+  id="drawer-dialog"
+  class="drawer-dialog"
+  aria-labelledby="drawer-title"
+>
+  <div class="drawer-view">
+
+    <img
+      class="drawer-background"
+      src="images/drawer-interior.png"
+      alt="The inside of an old wooden drawer."
+    >
+
+    <h2 id="drawer-title" class="drawer-title">
+      Desk Drawer
+    </h2>
+
+    <button
+      id="close-drawer-button"
+      class="drawer-close-button"
+      type="button"
+      aria-label="Close the drawer"
+    >
+      ×
+    </button>
+
+    <!-- Separate collectible, removed after pickup -->
+    <button
+      id="collect-opener-button"
+      class="room-prop collect-opener-button"
+      type="button"
+      aria-label="Pick up the letter opener"
+    >
+      <img src="images/letter-opener.png" alt="">
+      <span class="prop-label">Take Letter Opener</span>
+    </button>
+
+    <p id="drawer-message" class="drawer-message" role="status">
+      Something thin enough to slip into a narrow gap.
+    </p>
+
+  </div>
+</dialog>
+<!-- Shared game menu -->
+<dialog
+  id="game-menu"
+  class="game-menu"
+  aria-labelledby="menu-title"
+>
+  <p class="eyebrow">BLACKTHORN ACADEMY</p>
+
+  <h2 id="menu-title">Paused for Thought</h2>
+
+  <p id="menu-player-name" class="menu-player-name"></p>
+
+  <div class="menu-actions">
+    <button id="resume-button" type="button">
+      Resume
+    </button>
+
+    <button
+      id="show-map-button"
+      type="button"
+      aria-expanded="false"
+      aria-controls="menu-map"
+    >
+      Locations
+    </button>
+
+    <button id="back-title-button" type="button">
+      Back to Title
+    </button>
+
+    <button id="restart-game-button" type="button">
+      Restart Game
+    </button>
+  </div>
+
+  <section id="menu-map" class="menu-map" hidden>
+  <h3>Discovered Locations</h3>
+
+  <button id="map-dormitory-button" type="button">
+    New Student Dormitory
+  </button>
+
+  <button id="map-library-button" type="button" hidden>
+    Library
+  </button>
+
+  <p id="map-library-locked">??? · Locked</p>
+
+  <button id="map-records-button" type="button" hidden>
+    Records Office
+  </button>
+
+  <p id="map-records-locked">??? · Locked</p>
+  <p>??? · Locked</p>
+</section>
+
+  <section class="audio-settings" aria-label="Audio settings">
+    <label for="music-volume">
+      Music
+      <output id="music-volume-value" for="music-volume">
+        100%
+      </output>
+    </label>
+
+    <input
+      id="music-volume"
+      type="range"
+      min="0"
+      max="100"
+      value="100"
+    >
+
+    <label for="effects-volume">
+      Effects
+      <output id="effects-volume-value" for="effects-volume">
+        100%
+      </output>
+    </label>
+
+    <input
+      id="effects-volume"
+      type="range"
+      min="0"
+      max="100"
+      value="100"
+    >
+  </section>
+
+  <p class="menu-footnote">
+    Returning to the title keeps this session.
+    Refreshing the page resets it.
+  </p>
+</dialog>
+<audio id="box-open-audio" preload="auto">
+  <source src="audio/box-open.wav" type="audio/wav">
+</audio>
+<audio id="drawer-open-audio" preload="auto">
+  <source src="audio/drawer-open.wav" type="audio/wav">
+</audio>
+<audio id="item-pickup-audio" preload="auto">
+  <source src="audio/item-pickup.wav" type="audio/wav">
+</audio>
+<audio id="hand-walk-audio" preload="auto">
+  <source src="audio/hand-walk.wav" type="audio/wav">
+</audio>
+<audio id="door-unlock-audio" preload="auto">
+  <source src="audio/door-unlock.wav" type="audio/wav">
+</audio>
+
+<!-- Library scene -->
+<section
+  id="library-screen"
+  class="library-screen"
+  aria-labelledby="library-title"
+  hidden
+>
+
+  <div class="library-scene">
+
+    <img
+      class="library-background"
+      src="images/library-bg.png"
+      alt="A gothic library with reading tables, tall bookshelves and a catalogue cabinet."
+    >
+
+    <!-- Collectible inspection lamp -->
+    <button
+      id="inspection-lamp-button"
+      class="room-prop inspection-lamp-button"
+      type="button"
+      aria-label="Pick up the inspection lamp"
+    >
+      <img src="images/inspection-lamp.png" alt="">
+      <span class="prop-label">Inspection Lamp</span>
+    </button>
+
+    <!-- Catalogue cabinet painted into the background -->
+    <button
+      id="catalogue-cabinet-button"
+      class="room-hotspot catalogue-cabinet-button"
+      type="button"
+      aria-label="Inspect the catalogue cabinet"
+    >
+      <span class="prop-label">Catalogue Cabinet</span>
+    </button>
+
+    <!-- Searchable bookshelf -->
+    <button
+      id="library-shelf-button"
+      class="room-hotspot library-shelf-button"
+      type="button"
+      aria-label="Search the bookshelf"
+    >
+      <span class="prop-label">Bookshelf</span>
+    </button>
+
+    <!-- Companion -->
+    <button
+      id="library-hand-button"
+      class="room-prop library-hand-button"
+      type="button"
+      aria-label="Inspect your guide"
+    >
+      <img src="images/hand-idle.png" alt="">
+      <span class="prop-label">Your Guide</span>
+    </button>
+
+    <!-- Return to dormitory -->
+    <button
+      id="library-door-button"
+      class="room-hotspot library-door-button"
+      type="button"
+      aria-label="Return to the dormitory"
+    >
+      <span class="prop-label">Corridor</span>
+    </button>
+
+  </div>
+
+  <header class="room-header">
+    <div>
+      <p class="eyebrow">BLACKTHORN ACADEMY</p>
+
+      <h2 id="library-title" tabindex="-1">
+        The Library
+      </h2>
+
+      <p id="library-task">
+        Find out what your guide is looking for.
+      </p>
+    </div>
+
+    <button
+      id="library-menu-button"
+      class="room-control"
+      type="button"
+    >
+      Menu
+    </button>
+
+    <button
+      id="library-sound-button"
+      class="room-control"
+      type="button"
+      aria-pressed="false"
+    >
+      Sound: Off
+    </button>
+  </header>
+
+  <div class="library-dialogue" hidden>
+  <p id="library-message" role="status"></p>
+
+  <button
+    id="library-story-next-button"
+    class="room-story-next"
+    type="button"
+    hidden
+  >
+    Continue
+  </button>
+</div>
+
+  <!-- Compact item and clue tray -->
+  <section class="library-inventory" aria-label="Library items">
+
+    <button
+      id="library-inventory-toggle"
+      class="inventory-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="library-inventory-content"
+    >
+      Inventory
+    </button>
+
+    <div id="library-inventory-content" hidden>
+
+      <p id="library-inventory-empty">
+        No new items collected here.
+      </p>
+
+      <button
+        id="lamp-inventory-button"
+        class="inventory-item"
+        type="button"
+        aria-pressed="false"
+        hidden
+      >
+        <img src="images/inspection-lamp.png" alt="">
+        <span>Inspection Lamp</span>
+      </button>
+
+      <button
+        id="yearbook-inventory-button"
+        class="inventory-item"
+        type="button"
+        hidden
+      >
+        <img src="images/yearbook-closed.png" alt="">
+        <span>Old Yearbook</span>
+      </button>
+
+    </div>
+
+  </section>
+
+</section>
+
+<!-- Catalogue investigation -->
+<dialog
+  id="catalogue-dialog"
+  class="catalogue-dialog"
+  aria-labelledby="catalogue-title"
+>
+
+  <button
+    id="close-catalogue-button"
+    class="investigation-close"
+    type="button"
+    aria-label="Close the catalogue"
+  >
+    ×
+  </button>
+
+  <h2 id="catalogue-title">An Old Catalogue Card</h2>
+
+  <p id="catalogue-instruction">
+    Faded writing covers the card.
+    Perhaps a library tool could help.
+  </p>
+
+  <div id="catalogue-surface" class="catalogue-surface">
+
+    <img
+      class="catalogue-card-image"
+      src="images/catalogue-card.png"
+      alt="An old catalogue card with faded records."
+    >
+
+    <!-- Ordinary text and hidden clues are added by code -->
+    <div id="catalogue-print" class="catalogue-print"></div>
+
+    <div
+      id="catalogue-light"
+      class="catalogue-light"
+      aria-hidden="true"
+      hidden
+    ></div>
+
+  </div>
+
+  <p id="catalogue-progress" role="status"></p>
+
+  <!-- Keyboard alternative to moving a mouse or finger -->
+  <button
+    id="scan-card-button"
+    class="room-control"
+    type="button"
+    hidden
+  >
+    Scan the Card
+  </button>
+
+</dialog>
+
+<!-- Bookshelf search -->
+<dialog
+  id="shelf-dialog"
+  class="shelf-dialog"
+  aria-labelledby="shelf-title"
+>
+
+  <button
+    id="close-shelf-button"
+    class="investigation-close"
+    type="button"
+    aria-label="Close the bookshelf search"
+  >
+    ×
+  </button>
+
+  <h2 id="shelf-title">Search the Archive</h2>
+
+  <p>
+    Locate the record using its section, shelf and volume.
+  </p>
+
+  <form id="shelf-search-form">
+
+    <label for="archive-section">Section</label>
+    <input
+      id="archive-section"
+      name="section"
+      type="text"
+      maxlength="2"
+      autocomplete="off"
+      required
+    >
+
+    <label for="archive-shelf">Shelf</label>
+    <input
+      id="archive-shelf"
+      name="shelf"
+      type="text"
+      maxlength="2"
+      autocomplete="off"
+      required
+    >
+
+    <label for="archive-volume">Volume</label>
+    <input
+      id="archive-volume"
+      name="volume"
+      type="text"
+      maxlength="2"
+      autocomplete="off"
+      required
+    >
+
+    <button class="register-submit" type="submit">
+      Find the Record
+    </button>
+
+  </form>
+
+  <p id="shelf-search-message" role="status"></p>
+
+</dialog>
+
+<!-- Yearbook and photograph puzzle -->
+<dialog
+  id="yearbook-dialog"
+  class="yearbook-dialog"
+  aria-labelledby="yearbook-title"
+>
+
+  <button
+    id="close-yearbook-button"
+    class="investigation-close"
+    type="button"
+    aria-label="Close the yearbook"
+  >
+    ×
+  </button>
+
+  <h2 id="yearbook-title">The Mechanical Society</h2>
+
+  <div class="yearbook-view">
+
+    <img
+      class="yearbook-background"
+      src="images/yearbook-open.png"
+      alt=""
+    >
+
+    <section class="yearbook-left-page">
+      <h3>Mechanical Society</h3>
+
+      <p>
+        Workshop records and student activities.
+      </p>
+
+      <button
+        id="inspect-binding-button"
+        class="room-control"
+        type="button"
+      >
+        Inspect the Binding
+      </button>
+
+      <p id="yearbook-note" role="status"></p>
+    </section>
+
+    <div
+      id="photo-puzzle-board"
+      class="photo-puzzle-board"
+    >
+      <img
+        id="society-photo-base"
+        class="society-photo-base"
+        src="images/society-photo-base.png"
+        alt="A society photograph with its lower-right corner missing."
+      >
+
+      <img
+        id="society-photo-complete"
+        class="society-photo-complete"
+        src="images/mechanical-society-photo.png"
+        alt="Three students and an independent hand posing together as society members."
+        hidden
+      >
+    </div>
+
+  </div>
+
+  <div class="photo-piece-tray">
+
+    <button
+      id="photo-piece-button"
+      class="photo-piece-button"
+      type="button"
+      aria-label="Move the photograph fragment into the missing corner"
+      hidden
+    >
+      <img src="images/society-photo-piece.png" alt="">
+    </button>
+
+  </div>
+
+  <p id="photo-puzzle-message" role="status">
+    A corner is missing. Check the book's binding.
+  </p>
+
+  <button
+    id="place-photo-piece-button"
+    class="room-control"
+    type="button"
+    hidden
+  >
+    Fit the Fragment
+  </button>
+
+</dialog>
+<!-- Library sound effects -->
+<audio id="lamp-switch-audio" preload="auto">
+  <source src="audio/lamp-switch.wav" type="audio/wav">
+</audio>
+
+<audio id="paper-rustle-audio" preload="auto">
+  <source src="audio/paper-rustle.wav" type="audio/wav">
+</audio>
+
+<audio id="book-open-audio" preload="auto">
+  <source src="audio/book-open.wav" type="audio/wav">
+</audio>
+
+<audio id="photo-fit-audio" preload="auto">
+  <source src="audio/photo-fit.wav" type="audio/wav">
+</audio>
+
+<audio id="catalogue-drawer-audio" preload="auto">
+  <source src="audio/catalogue-drawer.wav" type="audio/wav">
+</audio>
+<!-- Records Office scene -->
+<section
+  id="records-screen"
+  class="records-screen"
+  aria-labelledby="records-title"
+  hidden
+>
+  <div class="records-scene">
+    <img
+      class="records-background"
+      src="images/records-office-bg.png"
+      alt="A gothic records office with a wooden desk, archive drawers and an arched door."
+    >
+
+    <!-- Large drawer in the background -->
+    <button
+      id="records-drawer-button"
+      class="room-hotspot records-drawer-button"
+      type="button"
+      aria-label="Search the large archive drawer"
+    >
+      <span class="prop-label">Loan Records</span>
+    </button>
+
+    <!-- Stamp on the desk -->
+    <button
+      id="correction-stamp-button"
+      class="room-prop correction-stamp-button"
+      type="button"
+      aria-label="Inspect the correction stamp"
+    >
+      <img src="images/correction-stamp.png" alt="">
+      <span class="prop-label">Correction Stamp</span>
+    </button>
+
+    <!-- Companion -->
+    <button
+      id="records-hand-button"
+      class="room-prop records-hand-button"
+      type="button"
+      aria-label="Speak to Ivo"
+    >
+      <img src="images/hand-idle.png" alt="">
+      <span class="prop-label">Ivo</span>
+    </button>
+
+    <!-- Exit -->
+    <button
+      id="records-door-button"
+      class="room-hotspot records-door-button"
+      type="button"
+      aria-label="Inspect the corridor door"
+    >
+      <span class="prop-label">Corridor</span>
+    </button>
+  </div>
+
+  <header class="room-header">
+    <div>
+      <p class="eyebrow">BLACKTHORN ACADEMY</p>
+      <h2 id="records-title" tabindex="-1">Records Office</h2>
+      <p id="records-task">
+        Find the unfinished loan record.
+      </p>
+    </div>
+
+    <button
+      id="records-menu-button"
+      class="room-control"
+      type="button"
+    >
+      Menu
+    </button>
+
+    <button
+      id="records-sound-button"
+      class="room-control"
+      type="button"
+      aria-pressed="false"
+    >
+      Sound: Off
+    </button>
+  </header>
+
+  <section class="records-inventory" aria-label="Records Office items">
+  <button
+    id="records-inventory-toggle"
+    class="inventory-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="records-inventory-content"
+  >
+    Inventory · 0
+  </button>
+
+  <div id="records-inventory-content" hidden>
+    <p id="records-inventory-empty">No items collected.</p>
+
+    <button
+      id="stamp-inventory-button"
+      class="inventory-item"
+      type="button"
+      aria-pressed="false"
+      hidden
+    >
+      <img src="images/correction-stamp.png" alt="">
+      <span>Correction Stamp</span>
+    </button>
+  </div>
+</section>
+  <div class="records-dialogue" hidden>
+  <p id="records-message" role="status"></p>
+
+  <button
+    id="records-story-next-button"
+    class="room-story-next"
+    type="button"
+    hidden
+  >
+    Continue
+  </button>
+</div>
+</section>
+
+<!-- Loan record investigation -->
+<dialog
+  id="loan-record-dialog"
+  class="loan-record-dialog"
+  aria-labelledby="loan-record-title"
+>
+  <button
+    id="close-loan-record-button"
+    class="investigation-close"
+    type="button"
+    aria-label="Close the loan record"
+  >
+    ×
+  </button>
+
+  <div class="loan-record-sheet">
+    <img
+      class="loan-record-background"
+      src="images/loan-record.png"
+      alt=""
+    >
+
+    <div class="loan-record-content">
+      <h2 id="loan-record-title">Temporary Loan Record</h2>
+
+      <dl class="loan-record-fields">
+        <div>
+          <dt>Reference</dt>
+          <dd>H.17</dd>
+        </div>
+
+        <div>
+          <dt>Registered Name</dt>
+          <dd>Ivo Vale</dd>
+        </div>
+
+        <div>
+          <dt>Classification</dt>
+          <dd id="record-classification">Equipment</dd>
+        </div>
+
+        <div>
+          <dt>Assigned To</dt>
+          <dd>Mechanical Society</dd>
+        </div>
+
+        <div>
+          <dt>Purpose</dt>
+          <dd>Temporary maintenance assistance</dd>
+        </div>
+
+        <div>
+          <dt>Return Date</dt>
+          <dd>Not recorded</dd>
+        </div>
+
+        <div>
+          <dt>Release Procedure</dt>
+          <dd>Return wrist clasp to the basement mechanism.</dd>
+        </div>
+      </dl>
+
+      <p id="record-review-message" role="status">
+        A familiar name. An unfamiliar classification.
+      </p>
+
+      <div
+        id="record-correction-mark"
+        class="record-correction-mark"
+        hidden
+      >
+        STUDENT
+      </div>
+    </div>
+  </div>
+<section
+  id="record-photo-evidence"
+  class="record-photo-evidence"
+  aria-labelledby="record-evidence-title"
+  hidden
+>
+  <h3 id="record-evidence-title">Photographic Evidence</h3>
+
+  <img
+    src="images/mechanical-society-photo.png"
+    alt="The restored society photograph showing Ivo with the other members."
+  >
+
+  <p>
+    Ivo appears alongside the society members.
+    His wrist clasp matches reference H.17.
+  </p>
+</section>
+  <div class="record-actions">
+    <button
+      id="verify-record-button"
+      class="room-control"
+      type="button"
+    >
+      Compare with the Photograph
+    </button>
+
+    <button
+      id="correct-record-button"
+      class="room-control"
+      type="button"
+      hidden
+    >
+      Stamp the Correction
+    </button>
+  </div>
+</dialog>
+<!-- Library corridor destinations -->
+<dialog
+  id="corridor-dialog"
+  class="corridor-dialog"
+  aria-labelledby="corridor-title"
+>
+  <h2 id="corridor-title">Where will you go?</h2>
+
+  <div class="corridor-choices">
+    <button id="corridor-dormitory-button" type="button">
+      <span aria-hidden="true">←</span>
+      <span>Student Dormitory</span>
+    </button>
+
+    <button id="corridor-records-button" type="button">
+      <span>Records Office</span>
+      <span aria-hidden="true">→</span>
+    </button>
+  </div>
+
+  <p id="corridor-hint"></p>
+
+  <button
+    id="close-corridor-button"
+    class="room-control"
+    type="button"
+  >
+    Stay in the Library
+  </button>
+</dialog>
+  <script src="script.js"></script>
+
+</body>
+</html>
