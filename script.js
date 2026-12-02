@@ -330,10 +330,12 @@ function updateSoundState() {
     String(soundEnabled)
   );
 
-  updateRoomSoundButton();
-  updateLibrarySoundButton();
+ updateRoomSoundButton();
+updateLibrarySoundButton();
+updateRecordsSoundButton();
+updateBasementSoundButton();
 
-  syncSceneMusic();
+syncSceneMusic();
 }
 
 function startAmbience() {
@@ -956,29 +958,67 @@ function openGameMenu() {
 function closeGameMenu() {
   gameMenu.close();
 
-  if (currentStage === "library") {
+  if (currentStage === "basement") {
+    basementMenuButton.focus();
+  } else if (currentStage === "records") {
+    recordsMenuButton.focus();
+  } else if (currentStage === "library") {
     libraryMenuButton.focus();
   } else {
     openMenuButton.focus();
   }
 }
 
-function toggleMenuMap() {
-  updateLocationMenu();
+function updateLocationMenu() {
+  const locations = [
+    {
+      id: "dormitory",
+      button: mapDormitoryButton,
+      lockedLabel: null,
+      name: "New Student Dormitory"
+    },
+    {
+      id: "library",
+      button: mapLibraryButton,
+      lockedLabel: mapLibraryLocked,
+      name: "Library"
+    },
+    {
+      id: "records",
+      button: mapRecordsButton,
+      lockedLabel: mapRecordsLocked,
+      name: "Records Office"
+    },
+    {
+      id: "basement",
+      button: mapBasementButton,
+      lockedLabel: mapBasementLocked,
+      name: "Basement Maintenance Room"
+    }
+  ];
 
-  const shouldOpen = menuMap.hidden;
-  menuMap.hidden = !shouldOpen;
+  for (let i = 0; i < locations.length; i++) {
+    const location = locations[i];
 
-  showMapButton.setAttribute(
-    "aria-expanded",
-    String(shouldOpen)
-  );
+    const unlocked =
+      unlockedLocations.indexOf(location.id) !== -1;
 
-  if (shouldOpen) {
-    menuMap.scrollIntoView({
-      behavior: "auto",
-      block: "nearest"
-    });
+    location.button.hidden = !unlocked;
+    location.button.textContent = location.name;
+    location.button.removeAttribute("aria-current");
+
+    if (location.lockedLabel !== null) {
+      location.lockedLabel.hidden = unlocked;
+    }
+
+    if (currentStage === location.id) {
+      location.button.textContent += " · Current";
+
+      location.button.setAttribute(
+        "aria-current",
+        "location"
+      );
+    }
   }
 }
 
@@ -1037,6 +1077,9 @@ function continueGame() {
 if (currentStage === "library") {
   gateAmbience.pause();
   updateLibrarySoundButton();
+}
+if (currentStage === "basement") {
+  updateBasementSoundButton();
 }
 }
 
@@ -2224,6 +2267,21 @@ function advanceLibraryStory() {
 
   libraryStoryActive = false;
   libraryCompleted = true;
+  const guideButtons = [
+  handButton,
+  libraryHandButton
+];
+
+for (let i = 0; i < guideButtons.length; i++) {
+  const button = guideButtons[i];
+  const label = button.querySelector(".prop-label");
+
+  if (label !== null) {
+    label.textContent = "Ivo";
+  }
+
+  button.setAttribute("aria-label", "Speak to Ivo");
+}
 
   libraryStoryNextButton.hidden = true;
   libraryDialogue.classList.remove("is-story");
@@ -2444,7 +2502,7 @@ function changeEffectsVolume() {
       setting.baseVolume * effectsVolumeLevel;
   }
 }
-// Library navigation，图书馆地图导航
+// Library navigation
 const mapLibraryButton =
   document.querySelector("#map-library-button");
 
@@ -2456,51 +2514,22 @@ mapLibraryButton.addEventListener(
   openLibraryFromMap
 );
 
-function updateLocationMenu() {
-  const libraryUnlocked =
-    unlockedLocations.indexOf("library") !== -1;
+function toggleMenuMap() {
+  updateLocationMenu();
 
-  const recordsUnlocked =
-    unlockedLocations.indexOf("records") !== -1;
+  const shouldOpen = menuMap.hidden;
+  menuMap.hidden = !shouldOpen;
 
-  mapLibraryButton.hidden = !libraryUnlocked;
-  mapLibraryLocked.hidden = libraryUnlocked;
+  showMapButton.setAttribute(
+    "aria-expanded",
+    String(shouldOpen)
+  );
 
-  mapRecordsButton.hidden = !recordsUnlocked;
-  mapRecordsLocked.hidden = recordsUnlocked;
-
-  const locations = [
-    {
-      id: "dormitory",
-      button: mapDormitoryButton,
-      name: "New Student Dormitory"
-    },
-    {
-      id: "library",
-      button: mapLibraryButton,
-      name: "Library"
-    },
-    {
-      id: "records",
-      button: mapRecordsButton,
-      name: "Records Office"
-    }
-  ];
-
-  for (let i = 0; i < locations.length; i++) {
-    const location = locations[i];
-
-    location.button.textContent = location.name;
-    location.button.removeAttribute("aria-current");
-
-    if (currentStage === location.id) {
-      location.button.textContent += " · Current";
-
-      location.button.setAttribute(
-        "aria-current",
-        "location"
-      );
-    }
+  if (shouldOpen) {
+    menuMap.scrollIntoView({
+      behavior: "auto",
+      block: "nearest"
+    });
   }
 }
 function openLibraryFromMap() {
@@ -2594,7 +2623,7 @@ gameScenes.push({
 
 recordsMenuButton.addEventListener("click", openGameMenu);
 recordsSoundButton.addEventListener("click", toggleSound);
-recordsDoorButton.addEventListener("click", returnToLibrary);
+recordsDoorButton.addEventListener("click", openRecordsCorridor);
 
 function enterRecordsOffice() {
   if (!libraryCompleted) {
@@ -2776,7 +2805,6 @@ function verifyLoanRecord() {
   if (!photographRestored) {
     recordReviewMessage.textContent =
       "Restore the society photograph in the library first.";
-
     return;
   }
 
@@ -2785,17 +2813,18 @@ function verifyLoanRecord() {
   playEffect(paperRustleAudio);
 
   recordPhotoEvidence.hidden = false;
+  recordClassificationPanel.hidden = false;
 
   verifyRecordButton.disabled = true;
-  verifyRecordButton.textContent = "Identity Verified";
+  verifyRecordButton.textContent = "Evidence Reviewed";
 
   recordReviewMessage.textContent =
-    "The name and wrist clasp match. Ivo is a student, but this record classifies him as equipment.";
+    "The name and wrist clasp match. Review the evidence and correct the filing below.";
 
   recordsTask.textContent =
-    "Inspect the correction stamp on the desk.";
+    "Move Ivo's record from Equipment to Students.";
 
-  recordPhotoEvidence.scrollIntoView({
+  recordClassificationPanel.scrollIntoView({
     behavior: "auto",
     block: "nearest"
   });
@@ -2825,6 +2854,12 @@ function selectCorrectionStamp() {
   if (!hasCorrectionStamp) {
     return;
   }
+  if (recordVerified && !recordReclassified) {
+  showRecordsMessage(
+    "Move Ivo's record into Students before selecting the stamp."
+  );
+  return;
+}
 
   if (recordCorrected) {
     showRecordsMessage(
@@ -2864,15 +2899,18 @@ function selectCorrectionStamp() {
 }
 
 function correctLoanRecord() {
-  if (
-    !recordVerified ||
-    !correctionStampSelected ||
-    recordCorrected
-  ) {
-    return;
-  }
+if (
+  !recordVerified ||
+  !recordReclassified ||
+  !correctionStampSelected ||
+  recordCorrected
+) {
+  return;
+}
 
   recordCorrected = true;
+  classificationMessage.textContent =
+  "Correction confirmed. Ivo Vale is registered as a student.";
   correctionStampSelected = false;
 
   playEffect(stampAudio);
@@ -2914,11 +2952,11 @@ let recordsCompleted = false;
 const recordsStoryLines = [
   "Ivo rests his fingers beside the corrected word: STUDENT. He pauses, then taps it twice.",
 
-  "He raises his wrist. The old clasp remains locked. The record has changed, but the mechanism has not.",
+  "He raises his wrist. The record has changed, but the clasp is still linked to the academy's control mechanism.",
 
-  "The release instructions point to the basement maintenance room. Returning the clasp to its original mechanism will close the unfinished loan.",
+  "The release instructions point to the basement maintenance room. Disconnecting the clasp's control link will close the unfinished loan.",
 
-  "Ivo points toward the corridor. You have found his name. Now you must help him leave the loan behind."
+  "Ivo points toward the corridor. You have restored his identity. Now you must release the control that remains."
 ];
 
 recordsHandButton.addEventListener(
@@ -3093,4 +3131,653 @@ function openRecordsFromMap() {
     gameMenu.close();
     updateRecordsSoundButton();
   }
+}
+const recordClassificationPanel =
+  document.querySelector("#record-classification-panel");
+
+const ivoRecordCard =
+  document.querySelector("#ivo-record-card");
+
+const studentRecords =
+  document.querySelector("#student-records");
+
+const classificationMessage =
+  document.querySelector("#classification-message");
+
+const moveRecordButton =
+  document.querySelector("#move-record-button");
+
+let recordReclassified = false;
+
+ivoRecordCard.addEventListener("dragstart", startRecordDrag);
+studentRecords.addEventListener("dragover", allowRecordDrop);
+studentRecords.addEventListener("dragleave", leaveRecordTarget);
+studentRecords.addEventListener("drop", dropStudentRecord);
+ivoRecordCard.addEventListener("dragend", leaveRecordTarget);
+
+moveRecordButton.addEventListener(
+  "click",
+  reclassifyIvoRecord
+);
+
+function startRecordDrag(event) {
+  if (!recordVerified || recordReclassified) {
+    event.preventDefault();
+    return;
+  }
+
+  event.dataTransfer.setData("text/plain", "ivo-record");
+  event.dataTransfer.effectAllowed = "move";
+}
+
+function allowRecordDrop(event) {
+  if (!recordVerified || recordReclassified) {
+    return;
+  }
+
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "move";
+  studentRecords.classList.add("is-over");
+}
+
+function leaveRecordTarget() {
+  studentRecords.classList.remove("is-over");
+}
+
+function dropStudentRecord(event) {
+  event.preventDefault();
+  leaveRecordTarget();
+
+  const draggedRecord =
+    event.dataTransfer.getData("text/plain");
+
+  if (draggedRecord === "ivo-record") {
+    reclassifyIvoRecord();
+  }
+}
+
+function reclassifyIvoRecord() {
+  if (!recordVerified || recordReclassified) {
+    return;
+  }
+
+  recordReclassified = true;
+
+  studentRecords.appendChild(ivoRecordCard);
+  studentRecords.classList.add("is-filed");
+
+  ivoRecordCard.draggable = false;
+  ivoRecordCard.disabled = true;
+  moveRecordButton.hidden = true;
+
+  playEffect(paperRustleAudio);
+
+  classificationMessage.textContent =
+    "Filed under Students. Apply the correction stamp to confirm.";
+
+  recordReviewMessage.textContent =
+    "Reclassification prepared. Awaiting the correction stamp.";
+
+  recordsTask.textContent =
+    "Select the correction stamp, then confirm the new classification.";
+}
+
+const basementMenuButton =
+  document.querySelector("#basement-menu-button");
+
+const basementSoundButton =
+  document.querySelector("#basement-sound-button");
+
+const basementDoorButton =
+  document.querySelector("#basement-door-button");
+
+const recordsCorridorDialog =
+  document.querySelector("#records-corridor-dialog");
+
+const recordsToLibraryButton =
+  document.querySelector("#records-to-library-button");
+
+const recordsToBasementButton =
+  document.querySelector("#records-to-basement-button");
+
+const closeRecordsCorridorButton =
+  document.querySelector("#close-records-corridor-button");
+
+const recordsCorridorHint =
+  document.querySelector("#records-corridor-hint");
+
+gameScenes.push({
+  id: "basement",
+  screenId: "basement-screen",
+  titleId: "basement-title",
+  name: "Basement Maintenance Room"
+});
+
+recordsToLibraryButton.addEventListener(
+  "click",
+  chooseLibraryFromRecords
+);
+
+recordsToBasementButton.addEventListener(
+  "click",
+  chooseBasementFromRecords
+);
+
+closeRecordsCorridorButton.addEventListener(
+  "click",
+  closeRecordsCorridor
+);
+
+basementDoorButton.addEventListener(
+  "click",
+  returnToRecordsOffice
+);
+
+basementMenuButton.addEventListener("click", openGameMenu);
+basementSoundButton.addEventListener("click", toggleSound);
+
+function openRecordsCorridor() {
+  if (recordsStoryActive) {
+    return;
+  }
+
+  setRecordsInventoryOpen(false);
+
+  recordsToBasementButton.disabled = !recordsCompleted;
+
+  if (recordsCompleted) {
+    recordsCorridorHint.textContent =
+      "Choose a destination. Your progress will be kept.";
+  } else {
+    recordsCorridorHint.textContent =
+      "Basement locked. Correct the record and speak to Ivo first.";
+  }
+
+  recordsCorridorDialog.showModal();
+}
+
+function chooseLibraryFromRecords() {
+  recordsCorridorDialog.close();
+  returnToLibrary();
+}
+
+function chooseBasementFromRecords() {
+  if (!recordsCompleted) {
+    return;
+  }
+
+  if (!showGameScene("basement")) {
+    return;
+  }
+
+  recordsCorridorDialog.close();
+  savedStage = "basement";
+
+  if (unlockedLocations.indexOf("basement") === -1) {
+    unlockedLocations.push("basement");
+  }
+
+  clearTimeout(recordsMessageTimer);
+  recordsDialogue.hidden = true;
+
+  updateBasementSoundButton();
+
+  document.querySelector("#basement-title").focus();
+}
+
+function closeRecordsCorridor() {
+  recordsCorridorDialog.close();
+  recordsDoorButton.focus();
+}
+
+function returnToRecordsOffice() {
+  if (!showGameScene("records")) {
+    return;
+  }
+
+  savedStage = "records";
+  updateRecordsSoundButton();
+}
+
+function updateBasementSoundButton() {
+  basementSoundButton.textContent =
+    soundEnabled ? "Sound: On" : "Sound: Off";
+
+  basementSoundButton.setAttribute(
+    "aria-pressed",
+    String(soundEnabled)
+  );
+}
+const basementControllerButton =
+  document.querySelector("#basement-controller-button");
+
+const basementControlPanel =
+  document.querySelector("#basement-control-panel");
+
+const basementHoldButton =
+  document.querySelector("#basement-hold-button");
+
+const basementClosePanelButton =
+  document.querySelector("#basement-close-panel-button");
+
+const basementLockProgress =
+  document.querySelector("#basement-lock-progress");
+
+const basementLockStatus =
+  document.querySelector("#basement-lock-status");
+
+const basementControlTether =
+  document.querySelector("#basement-control-tether");
+
+const basementTask =
+  document.querySelector("#basement-task");
+
+let basementLockAmount = 0;
+let basementLockTimer = null;
+let basementHolding = false;
+let basementInput = null;
+let basementPointerId = null;
+let basementConnectionReleased = false;
+
+basementControllerButton.addEventListener(
+  "click",
+  openBasementControl
+);
+
+basementClosePanelButton.addEventListener(
+  "click",
+  closeBasementControl
+);
+
+basementHoldButton.addEventListener("pointerdown", pressBasementControl);
+basementHoldButton.addEventListener("pointerup", releaseBasementControl);
+basementHoldButton.addEventListener("pointercancel", cancelBasementHold);
+basementHoldButton.addEventListener("lostpointercapture", cancelBasementHold);
+basementHoldButton.addEventListener("keydown", pressBasementKey);
+basementHoldButton.addEventListener("keyup", releaseBasementKey);
+basementHoldButton.addEventListener("blur", cancelBasementHold);
+
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) {
+    cancelBasementHold();
+  }
+});
+
+function openBasementControl() {
+  basementControlPanel.hidden = false;
+  basementHoldButton.focus();
+}
+
+function closeBasementControl() {
+  cancelBasementHold();
+  basementControlPanel.hidden = true;
+  basementControllerButton.focus();
+}
+
+function beginBasementHold(inputType) {
+  basementHolding = true;
+  basementInput = inputType;
+
+  basementHoldButton.classList.add("is-held");
+
+  if (basementLockAmount === 100) {
+    basementLockStatus.textContent =
+      "Lock disengaged. Let go to disconnect.";
+    return;
+  }
+
+  basementLockStatus.textContent =
+    "Disengaging the control lock...";
+
+  clearInterval(basementLockTimer);
+
+  basementLockTimer = setInterval(function () {
+    basementLockAmount = Math.min(100, basementLockAmount + 2);
+    basementLockProgress.value = basementLockAmount;
+
+    if (basementLockAmount === 100) {
+      clearInterval(basementLockTimer);
+      basementLockTimer = null;
+
+      basementLockStatus.textContent =
+        "Lock disengaged. Let go to disconnect.";
+
+      basementHoldButton.textContent = "Let Go";
+    }
+  }, 40);
+}
+
+function pressBasementControl(event) {
+  if (
+    event.button !== 0 ||
+    basementHolding ||
+    basementConnectionReleased
+  ) {
+    return;
+  }
+
+  event.preventDefault();
+
+  basementHoldButton.focus();
+  basementPointerId = event.pointerId;
+
+  basementHoldButton.setPointerCapture(event.pointerId);
+  beginBasementHold("pointer");
+}
+
+function releaseBasementControl(event) {
+  if (
+    basementInput === "pointer" &&
+    event.pointerId === basementPointerId
+  ) {
+    finishBasementHold();
+  }
+}
+
+function pressBasementKey(event) {
+  if (event.key !== " " && event.key !== "Enter") {
+    return;
+  }
+
+  event.preventDefault();
+
+  if (
+    event.repeat ||
+    basementHolding ||
+    basementConnectionReleased
+  ) {
+    return;
+  }
+
+  beginBasementHold("keyboard");
+}
+
+function releaseBasementKey(event) {
+  if (event.key !== " " && event.key !== "Enter") {
+    return;
+  }
+
+  event.preventDefault();
+
+  if (basementInput === "keyboard") {
+    finishBasementHold();
+  }
+}
+
+function finishBasementHold() {
+  if (!basementHolding) {
+    return;
+  }
+
+  cancelBasementHold();
+
+  if (basementLockAmount < 100) {
+    basementLockStatus.textContent =
+      "Progress saved. Hold again to continue.";
+    return;
+  }
+
+  basementConnectionReleased = true;
+  basementControlTether.hidden = true;
+
+  basementHoldButton.disabled = true;
+  basementHoldButton.textContent = "Control Disconnected";
+
+  basementLockStatus.textContent =
+    "The control tether is disconnected.";
+
+  basementTask.textContent =
+    "Ivo can now move independently toward the release lever.";
+    startBasementJourney();
+}
+
+function cancelBasementHold() {
+  clearInterval(basementLockTimer);
+  basementLockTimer = null;
+
+  const previousPointerId = basementPointerId;
+
+  basementHolding = false;
+  basementInput = null;
+  basementPointerId = null;
+
+  basementHoldButton.classList.remove("is-held");
+
+  if (
+    previousPointerId !== null &&
+    basementHoldButton.hasPointerCapture(previousPointerId)
+  ) {
+    basementHoldButton.releasePointerCapture(previousPointerId);
+  }
+
+  if (!basementConnectionReleased) {
+    basementLockStatus.textContent =
+      basementLockAmount === 100
+        ? "Lock disengaged. Hold and release to disconnect."
+        : "Progress saved. Hold to continue.";
+  }
+}
+const basementHandButton =
+  document.querySelector("#basement-hand-button");
+
+const basementLeverImage =
+  document.querySelector("#basement-lever-image");
+
+const basementDialogue =
+  document.querySelector(".basement-dialogue");
+
+const basementMessage =
+  document.querySelector("#basement-message");
+
+const basementEnding =
+  document.querySelector("#basement-ending");
+
+const basementEndingTitle =
+  document.querySelector("#basement-ending-title");
+
+const basementEndingMenuButton =
+  document.querySelector("#basement-ending-menu-button");
+
+let basementJourneyStarted = false;
+let basementCompleted = false;
+
+const activeLeverPreload = new Image();
+activeLeverPreload.src = "images/release-lever-active.png";
+
+basementEndingMenuButton.addEventListener(
+  "click",
+  openGameMenu
+);
+
+function showBasementNarration(message) {
+  basementMessage.textContent = message;
+  basementDialogue.hidden = false;
+}
+
+function startBasementJourney() {
+  if (basementJourneyStarted) {
+    return;
+  }
+
+  basementJourneyStarted = true;
+
+  // The shared menu already checks this movement flag.
+  handMoving = true;
+
+  basementMenuButton.disabled = true;
+  basementDoorButton.disabled = true;
+  basementControllerButton.disabled = true;
+  basementHandButton.disabled = true;
+
+  basementControlPanel.hidden = true;
+  basementHandButton.classList.add("is-moving");
+
+  showBasementNarration(
+    "The tether falls away. Ivo climbs down from the table."
+  );
+
+  basementHandButton.style.left = "55%";
+  basementHandButton.style.top = "73%";
+  basementHandButton.style.width = "6%";
+
+  playEffect(handWalkAudio);
+
+  setTimeout(moveBasementHandToPassage, 1700);
+}
+
+function moveBasementHandToPassage() {
+  showBasementNarration(
+    "He crosses the floor toward the opening beneath the bars."
+  );
+
+  basementHandButton.style.left = "78%";
+  basementHandButton.style.top = "71%";
+
+  setTimeout(enterBasementPassage, 1700);
+}
+
+function enterBasementPassage() {
+  stopHandWalkSound();
+
+  basementHandButton.style.opacity = "0";
+
+  showBasementNarration(
+    "Ivo slips through the narrow passage."
+  );
+
+  setTimeout(reachBasementLever, 600);
+}
+
+function reachBasementLever() {
+  // Reposition while invisible, then reveal beyond the bars.
+  basementHandButton.classList.remove("is-moving");
+
+  basementHandButton.style.left = "83%";
+  basementHandButton.style.top = "47%";
+  basementHandButton.style.width = "4%";
+
+  setTimeout(function () {
+    basementHandButton.style.opacity = "1";
+
+    showBasementNarration(
+      "Beyond the bars, Ivo reaches for the release lever."
+    );
+
+    setTimeout(activateBasementLever, 1000);
+  }, 50);
+}
+
+function activateBasementLever() {
+  basementLeverImage.src = "images/release-lever-active.png";
+
+  playEffect(doorUnlockAudio);
+
+  basementLockStatus.textContent = "Control link released";
+
+  showBasementNarration(
+    "Ivo pulls the lever. The mechanism disconnects the clasp's control link."
+  );
+
+  setTimeout(beginBasementReturn, 1600);
+}
+
+function beginBasementReturn() {
+  basementHandButton.style.opacity = "0";
+
+showBasementNarration(
+  "The clasp remains, but it no longer controls him. Ivo turns back by choice."
+);
+
+  setTimeout(function () {
+    basementHandButton.style.left = "78%";
+    basementHandButton.style.top = "71%";
+    basementHandButton.style.width = "6%";
+
+    basementHandButton.classList.add("is-moving");
+
+    setTimeout(function () {
+      basementHandButton.style.opacity = "1";
+      basementHandButton.style.left = "55%";
+      basementHandButton.style.top = "73%";
+
+      playEffect(handWalkAudio);
+
+      setTimeout(returnBasementHandToTable, 1700);
+    }, 50);
+  }, 400);
+}
+
+function returnBasementHandToTable() {
+  basementHandButton.style.left = "34%";
+  basementHandButton.style.top = "63%";
+  basementHandButton.style.width = "9%";
+
+  setTimeout(finishBasementJourney, 1700);
+}
+
+function finishBasementJourney() {
+  stopHandWalkSound();
+
+  basementCompleted = true;
+  handMoving = false;
+
+  basementHandButton.classList.remove("is-moving");
+
+  basementMenuButton.disabled = false;
+  basementDoorButton.disabled = false;
+  basementHandButton.disabled = false;
+
+  basementDialogue.hidden = true;
+
+  basementTask.textContent =
+    "The loan is closed. Ivo stays by choice.";
+
+  basementEnding.hidden = false;
+  basementEndingTitle.focus();
+}
+const mapBasementButton =
+  document.querySelector("#map-basement-button");
+
+const mapBasementLocked =
+  document.querySelector("#map-basement-locked");
+
+mapBasementButton.addEventListener(
+  "click",
+  openBasementFromMap
+);
+
+function openBasementFromMap() {
+  if (
+    handMoving ||
+    unlockedLocations.indexOf("basement") === -1
+  ) {
+    return;
+  }
+
+  if (showGameScene("basement")) {
+    savedStage = "basement";
+    gameMenu.close();
+    updateBasementSoundButton();
+  }
+}
+const creditsDialog =
+  document.querySelector("#credits-dialog");
+
+const openCreditsButton =
+  document.querySelector("#open-credits-button");
+
+const closeCreditsButton =
+  document.querySelector("#close-credits-button");
+
+openCreditsButton.addEventListener("click", openCredits);
+closeCreditsButton.addEventListener("click", closeCredits);
+
+function openCredits() {
+  creditsDialog.showModal();
+  closeCreditsButton.focus();
+}
+
+function closeCredits() {
+  creditsDialog.close();
+  openCreditsButton.focus();
 }

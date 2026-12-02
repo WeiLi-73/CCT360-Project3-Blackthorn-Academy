@@ -3358,3 +3358,511 @@ body {
   border-color: #d8c7e8;
   box-shadow: 0 0 14px rgba(192, 163, 218, 0.35);
 }
+.record-classification-panel {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid #80688f;
+  border-radius: 4px;
+  background: #211929;
+}
+
+.record-classification-panel h3 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: normal;
+}
+
+.record-classification-panel p {
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.classification-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.classification-zone {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #74607f;
+  border-radius: 3px;
+}
+
+.classification-zone h4 {
+  margin: 0 0 12px;
+  color: #dbc6e7;
+  font-size: 17px;
+  font-weight: normal;
+}
+
+.classification-slot {
+  min-height: 130px;
+  padding: 8px;
+  border: 1px dashed #806b90;
+  border-radius: 3px;
+}
+
+.classification-slot.is-over {
+  background: rgba(180, 147, 203, 0.18);
+  border-color: #dec6ed;
+}
+
+.ivo-record-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 16px 10px;
+
+  border: 1px solid #9e919f;
+  border-radius: 3px;
+  background: #d2c9bb;
+  color: #342b3b;
+  cursor: grab;
+}
+
+.ivo-record-card span {
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+}
+
+.ivo-record-card:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+#student-records.is-filed {
+  border-style: solid;
+  border-color: #cfb3df;
+}
+
+@media (max-width: 420px) {
+  .classification-columns {
+    grid-template-columns: 1fr;
+  }
+}
+.release-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(620px, 92vw);
+  max-height: 90svh;
+  margin: auto;
+  padding: 28px;
+  overflow: auto;
+
+  border: 1px solid #927ba3;
+  border-radius: 4px;
+  background: #1c1624;
+  color: #eee5f2;
+}
+
+.release-dialog::backdrop {
+  background: rgba(7, 5, 12, 0.85);
+}
+
+.release-dialog h2 {
+  margin-top: 0;
+  font-weight: normal;
+}
+
+#release-message {
+  min-height: 66px;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.release-path {
+  position: relative;
+  height: 150px;
+  margin: 20px 0;
+  border-bottom: 1px solid #806b90;
+}
+
+#release-hand {
+  position: absolute;
+  left: 4%;
+  bottom: 12px;
+  width: 24%;
+  transition: left 1600ms ease-in-out;
+}
+
+.release-path.is-released #release-hand {
+  left: 72%;
+}
+
+#hold-connection-button {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  margin-bottom: 16px;
+  padding: 12px;
+
+  border: 1px solid #b89acb;
+  background: #3f304a;
+  color: #f3ebf5;
+  font: inherit;
+
+  touch-action: none;
+  user-select: none;
+}
+
+#hold-connection-button.is-held {
+  background: #6b4d7b;
+  box-shadow: 0 0 18px rgba(192, 163, 218, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #release-hand {
+    transition: none;
+  }
+}
+#control-lock-progress {
+  display: block;
+  width: 100%;
+  height: 18px;
+  margin-top: 10px;
+  accent-color: #b89acb;
+}
+
+.release-progress-label,
+#control-lock-status {
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+
+.control-tether {
+  position: absolute;
+  left: 0;
+  bottom: 36px;
+  width: 20%;
+  height: 2px;
+  background: #b89acb;
+  box-shadow: 0 0 8px #8c6ca4;
+}
+
+.release-path.is-released .control-tether {
+  display: none;
+}
+
+.remote-mechanism {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+}
+
+.remote-lever {
+  display: block;
+  width: 7px;
+  height: 46px;
+  border: 1px solid #c5b7cf;
+  background: #75657f;
+  transform: rotate(-25deg);
+  transform-origin: center bottom;
+  transition: transform 400ms ease;
+}
+
+.release-path.is-operated .remote-lever {
+  transform: rotate(25deg);
+}
+
+.release-path.is-returned #release-hand {
+  left: 4%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remote-lever {
+    transition: none;
+  }
+}
+/* Basement scene */
+.basement-screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #100e16;
+}
+
+.basement-scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100vw, 177.778svh);
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+}
+
+.basement-background {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Starting positions based on the supplied background */
+.basement-controller-button {
+  left: 19%;
+  top: 55%;
+  width: 12%;
+  transform-origin: center bottom;
+}
+
+.basement-hand-button {
+  left: 34%;
+  top: 63%;
+  width: 9%;
+  transform-origin: center bottom;
+}
+
+.basement-lever {
+  position: absolute;
+  z-index: 2;
+  left: 83%;
+  top: 33%;
+  width: 8%;
+  pointer-events: none;
+}
+
+.basement-lever img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.basement-door-button {
+  z-index: 1;
+  left: 8%;
+  top: 15%;
+  width: 13%;
+  height: 44%;
+}
+
+.basement-door-button:hover,
+.basement-door-button:focus-visible {
+  background: rgba(202, 180, 225, 0.08);
+  box-shadow: inset 0 0 18px rgba(202, 180, 225, 0.25);
+}
+
+/* Temporary visual connection between controller and Ivo */
+.basement-control-tether {
+  position: absolute;
+  z-index: 2;
+  left: 29%;
+  top: 69%;
+  width: 8%;
+  height: 2px;
+
+  background: #b89acb;
+  box-shadow: 0 0 7px rgba(184, 154, 203, 0.65);
+
+  transform: rotate(12deg);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* Scripted movement */
+#basement-hand-button.is-moving {
+  pointer-events: none;
+
+  transition:
+    left 1600ms ease-in-out,
+    top 1600ms ease-in-out,
+    width 1600ms ease-in-out,
+    opacity 300ms ease;
+}
+
+/* Control interface */
+.basement-control-panel {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+
+  width: min(440px, 92vw);
+  max-height: 65svh;
+  padding: 18px;
+  overflow-y: auto;
+
+  border: 1px solid #927ba3;
+  border-radius: 4px;
+  background: rgba(20, 15, 28, 0.95);
+  color: #eee5f2;
+}
+
+.basement-control-panel h3 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: normal;
+}
+
+#basement-lock-progress {
+  display: block;
+  width: 100%;
+  height: 18px;
+  accent-color: #b89acb;
+}
+
+#basement-lock-status {
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#basement-hold-button {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin: 12px 0;
+  padding: 12px;
+
+  border: 1px solid #b89acb;
+  border-radius: 3px;
+  background: #3f304a;
+  color: #f3ebf5;
+  font: inherit;
+
+  touch-action: none;
+  user-select: none;
+}
+
+#basement-hold-button.is-held {
+  background: #6b4d7b;
+  box-shadow: 0 0 16px rgba(192, 163, 218, 0.35);
+}
+
+/* Short narration */
+.basement-dialogue {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+
+  width: min(660px, 92vw);
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: rgba(10, 8, 15, 0.5);
+  pointer-events: none;
+}
+
+#basement-message {
+  margin: 0;
+  color: #fff6ff;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  text-shadow: 0 1px 4px #000;
+}
+
+/* Ending */
+.basement-ending {
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+
+  width: min(540px, 90vw);
+  max-height: 85svh;
+  padding: 28px;
+  overflow-y: auto;
+
+  border: 1px solid #927ba3;
+  border-radius: 4px;
+  background: rgba(20, 15, 28, 0.92);
+  color: #eee5f2;
+  text-align: center;
+}
+
+.basement-ending h2 {
+  margin: 0 0 18px;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: normal;
+}
+
+.basement-ending p {
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+  .basement-control-panel {
+    bottom: 12px;
+    padding: 14px;
+  }
+
+  #basement-message {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #basement-hand-button.is-moving {
+    transition: none;
+  }
+}
+.credits-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(620px, 92vw);
+  max-height: 88svh;
+  margin: auto;
+  padding: 28px;
+  overflow-y: auto;
+
+  border: 1px solid #927ba3;
+  border-radius: 4px;
+  background: #1c1624;
+  color: #eee5f2;
+}
+
+.credits-dialog::backdrop {
+  background: rgba(7, 5, 12, 0.85);
+}
+
+.credits-dialog h2 {
+  margin-top: 0;
+  font-size: 30px;
+  font-weight: normal;
+}
+
+.credits-dialog h3 {
+  margin-top: 24px;
+  font-size: 19px;
+}
+
+.credits-dialog p,
+.credits-dialog li {
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.credits-dialog li {
+  margin-bottom: 14px;
+}
+
+.credits-dialog a {
+  color: #ddc2ee;
+  text-underline-offset: 3px;
+}
+
+#open-credits-button {
+  margin: 10px;
+}

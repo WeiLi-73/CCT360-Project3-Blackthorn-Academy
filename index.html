@@ -519,7 +519,11 @@
   </button>
 
   <p id="map-records-locked">??? · Locked</p>
-  <p>??? · Locked</p>
+  <button id="map-basement-button" type="button" hidden>
+  Basement Maintenance Room
+</button>
+
+<p id="map-basement-locked">??? · Locked</p>
 </section>
 
   <section class="audio-settings" aria-label="Audio settings">
@@ -1152,7 +1156,7 @@
 
         <div>
           <dt>Release Procedure</dt>
-          <dd>Return wrist clasp to the basement mechanism.</dd>
+          <dd>Disconnect the wrist clasp's control link at the basement mechanism.</dd>
         </div>
       </dl>
 
@@ -1186,6 +1190,59 @@
     Ivo appears alongside the society members.
     His wrist clasp matches reference H.17.
   </p>
+</section>
+<section
+  id="record-classification-panel"
+  class="record-classification-panel"
+  aria-labelledby="classification-title"
+  hidden
+>
+  <h3 id="classification-title">Correct the Filing</h3>
+
+  <p>
+    The photograph contradicts this classification.
+    Move Ivo's record to the appropriate category.
+  </p>
+
+  <div class="classification-columns">
+    <section class="classification-zone">
+      <h4>Equipment</h4>
+
+      <div id="equipment-records" class="classification-slot">
+        <button
+          id="ivo-record-card"
+          class="ivo-record-card"
+          type="button"
+          draggable="true"
+          aria-describedby="classification-message"
+        >
+          <strong>Ivo Vale</strong>
+          <span>Reference H.17</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="classification-zone">
+      <h4>Students</h4>
+
+      <div
+        id="student-records"
+        class="classification-slot"
+      ></div>
+    </section>
+  </div>
+
+  <p id="classification-message" role="status">
+    Drag the record into Students, or use the button below.
+  </p>
+
+  <button
+    id="move-record-button"
+    class="room-control"
+    type="button"
+  >
+    Move to Students
+  </button>
 </section>
   <div class="record-actions">
     <button
@@ -1234,6 +1291,352 @@
     type="button"
   >
     Stay in the Library
+  </button>
+</dialog>
+
+<!-- Basement scene -->
+<section
+  id="basement-screen"
+  class="basement-screen"
+  aria-labelledby="basement-title"
+  hidden
+>
+  <div class="basement-scene">
+    <img
+      class="basement-background"
+      src="images/basement-bg.png"
+      alt="A gothic maintenance room with old machinery and an iron enclosure."
+    >
+
+    <button
+      id="basement-controller-button"
+      class="room-prop basement-controller-button"
+      type="button"
+      aria-label="Inspect the control lock release"
+    >
+      <img src="images/control-lock-release.png" alt="">
+      <span class="prop-label">Control Lock Release</span>
+    </button>
+
+    <div class="basement-lever">
+      <img
+        id="basement-lever-image"
+        src="images/release-lever-idle.png"
+        alt="The release lever beyond the iron bars."
+      >
+    </div>
+
+    <div
+      id="basement-control-tether"
+      class="basement-control-tether"
+      aria-hidden="true"
+    ></div>
+
+    <button
+      id="basement-hand-button"
+      class="room-prop basement-hand-button"
+      type="button"
+      aria-label="Speak to Ivo"
+    >
+      <img src="images/hand-idle.png" alt="">
+      <span class="prop-label">Ivo</span>
+    </button>
+
+    <button
+      id="basement-door-button"
+      class="room-hotspot basement-door-button"
+      type="button"
+      aria-label="Return to the Records Office"
+    >
+      <span class="prop-label">Records Office</span>
+    </button>
+  </div>
+
+  <header class="room-header">
+    <div>
+      <p class="eyebrow">BLACKTHORN ACADEMY</p>
+
+      <h2 id="basement-title" tabindex="-1">
+        Basement Maintenance Room
+      </h2>
+
+      <p id="basement-task">
+        Inspect the control lock release.
+      </p>
+    </div>
+
+    <button
+      id="basement-menu-button"
+      class="room-control"
+      type="button"
+    >
+      Menu
+    </button>
+
+    <button
+      id="basement-sound-button"
+      class="room-control"
+      type="button"
+      aria-pressed="false"
+    >
+      Sound: Off
+    </button>
+  </header>
+
+  <section
+    id="basement-control-panel"
+    class="basement-control-panel"
+    aria-labelledby="basement-control-title"
+    hidden
+  >
+    <h3 id="basement-control-title">Control Lock</h3>
+
+    <progress
+      id="basement-lock-progress"
+      max="100"
+      value="0"
+      aria-label="Control lock release progress"
+    ></progress>
+
+    <p id="basement-lock-status">Locked</p>
+
+    <button
+      id="basement-hold-button"
+      type="button"
+    >
+      Hold to Release Control Lock
+    </button>
+
+    <button
+      id="basement-close-panel-button"
+      class="room-control"
+      type="button"
+    >
+      Put Down Control
+    </button>
+  </section>
+
+  <div class="basement-dialogue" hidden>
+    <p id="basement-message" role="status"></p>
+  </div>
+
+  <section
+    id="basement-ending"
+    class="basement-ending"
+    aria-labelledby="basement-ending-title"
+    hidden
+  >
+    <h2 id="basement-ending-title" tabindex="-1">
+      No Longer Borrowed
+    </h2>
+
+    <p>
+      Ivo returns by choice.
+      This time, he stays as your companion.
+    </p>
+
+    <button
+      id="basement-ending-menu-button"
+      class="room-control"
+      type="button"
+    >
+      Open Menu
+    </button>
+    <button
+  id="open-credits-button"
+  class="room-control"
+  type="button"
+>
+  Credits
+</button>
+  </section>
+</section>
+<dialog
+  id="records-corridor-dialog"
+  class="corridor-dialog"
+  aria-labelledby="records-corridor-title"
+>
+  <h2 id="records-corridor-title">Where will you go?</h2>
+
+  <div class="corridor-choices">
+    <button id="records-to-library-button" type="button">
+      <span aria-hidden="true">←</span>
+      <span>Library</span>
+    </button>
+
+    <button id="records-to-basement-button" type="button">
+      <span>Basement</span>
+      <span aria-hidden="true">→</span>
+    </button>
+  </div>
+
+  <p id="records-corridor-hint"></p>
+
+  <button
+    id="close-records-corridor-button"
+    class="room-control"
+    type="button"
+  >
+    Stay in the Records Office
+  </button>
+</dialog>
+<dialog
+  id="credits-dialog"
+  class="credits-dialog"
+  aria-labelledby="credits-title"
+>
+  <h2 id="credits-title">Credits</h2>
+
+  <h3>Created by</h3>
+  <p>Wei Li</p>
+
+  <h3>Visual Assets</h3>
+  <p>
+    Visual assets generated using Canva AI.
+  </p>
+<h3>Entrance and Dormitory Sound</h3>
+
+<ul>
+  <li>
+    <a href="https://freesound.org/people/solarpsychedelic/sounds/796875/"
+       target="_blank" rel="noopener noreferrer">
+      gothic mood
+    </a>
+    by solarpsychedelic. CC0.
+  </li>
+
+  <li>
+    <a href="https://freesound.org/people/StarSoundzzz/sounds/880851/"
+       target="_blank" rel="noopener noreferrer">
+      Gate creak
+    </a>
+    by StarSoundzzz. CC0.
+  </li>
+
+  <li>
+    <a href="https://freesound.org/people/InspectorJ/sounds/418262/"
+       target="_blank" rel="noopener noreferrer">
+      Crow Call, Single, A.wav
+    </a>
+    by InspectorJ.
+    <a href="https://creativecommons.org/licenses/by/4.0/"
+       target="_blank" rel="noopener noreferrer">
+      CC BY 4.0
+    </a>.
+  </li>
+
+  <li>
+    <a href="https://freesound.org/people/I.fekry/sounds/470710/"
+       target="_blank" rel="noopener noreferrer">
+      traditional stamp.wav
+    </a>
+    by I.fekry. CC0.
+  </li>
+
+  <li>
+    <a href="https://freesound.org/people/The_Frisbee_of_Peace/sounds/573654/"
+       target="_blank" rel="noopener noreferrer">
+      Wooden Chest Open.wav
+    </a>
+    by The_Frisbee_of_Peace. CC0.
+  </li>
+
+  <li>
+    <a href="https://freesound.org/people/digifishmusic/sounds/30484/"
+       target="_blank" rel="noopener noreferrer">
+      Wooden Drawer OPEN.wav
+    </a>
+    by digifishmusic.
+    <a href="https://creativecommons.org/licenses/by/4.0/"
+       target="_blank" rel="noopener noreferrer">
+      CC BY 4.0
+    </a>.
+  </li>
+
+  <li>
+    <a href="https://freesound.org/people/waheegle/sounds/738634/"
+       target="_blank" rel="noopener noreferrer">
+      metal clink
+    </a>
+    by waheegle. CC0.
+  </li>
+
+  <li>
+    <a href="https://freesound.org/people/chewiesmissus/sounds/213396/"
+       target="_blank" rel="noopener noreferrer">
+      SmallLatchClick.wav
+    </a>
+    by chewiesmissus. CC0.
+  </li>
+</ul>
+  <h3>Library Music and Sound</h3>
+
+  <ul>
+    <li>
+      <a href="https://freesound.org/people/josefpres/sounds/569726/"
+         target="_blank" rel="noopener noreferrer">
+        Library music
+      </a>
+      by josefpres. CC0.
+    </li>
+
+    <li>
+      <a href="https://freesound.org/people/Rudmer_Rotteveel/sounds/457458/"
+         target="_blank" rel="noopener noreferrer">
+        Flashlight switch
+      </a>
+      by Rudmer_Rotteveel. CC0.
+    </li>
+
+    <li>
+      <a href="https://freesound.org/people/BenjaminNelan/sounds/353125/"
+         target="_blank" rel="noopener noreferrer">
+        Paper Rustle
+      </a>
+      by BenjaminNelan. CC0.
+    </li>
+
+    <li>
+      <a href="https://freesound.org/people/Geoff-Bremner-Audio/sounds/663463/"
+         target="_blank" rel="noopener noreferrer">
+        paper_book_open_2.wav
+      </a>
+      by Geoff-Bremner-Audio.
+      <a href="https://creativecommons.org/licenses/by/4.0/"
+         target="_blank" rel="noopener noreferrer">
+        CC BY 4.0
+      </a>.
+    </li>
+
+    <li>
+      <a href="https://freesound.org/people/djlprojects/sounds/432917/"
+         target="_blank" rel="noopener noreferrer">
+        Paper Rustle and Plop on Wooden Table
+      </a>
+      by djlprojects.
+      <a href="https://creativecommons.org/licenses/by/4.0/"
+         target="_blank" rel="noopener noreferrer">
+        CC BY 4.0
+      </a>.
+    </li>
+
+    <li>
+      <a href="https://freesound.org/people/FOSSarts/sounds/740188/"
+         target="_blank" rel="noopener noreferrer">
+        Wooden drawer opening
+      </a>
+      by FOSSarts. CC0.
+    </li>
+  </ul>
+
+  <p>Playback volume is adjusted in the game.</p>
+
+  <button
+    id="close-credits-button"
+    class="room-control"
+    type="button"
+  >
+    Close
   </button>
 </dialog>
   <script src="script.js"></script>
